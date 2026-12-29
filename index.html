@@ -948,6 +948,141 @@
       outline: 2px solid var(--blue);
       outline-offset: 3px;
     }
+  
+    .year-groups { margin-top: 14px; display: grid; gap: 8px; }
+    .year-group {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      background: rgba(255,255,255,.018);
+    }
+    .year-group summary {
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 4px 2px;
+    }
+    .year-group summary span {
+      margin-left: 8px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 400;
+    }
+    .year-group summary.archive-title {
+      position: relative;
+      display: block;
+      list-style: none;
+      padding: 8px 34px;
+      text-align: center;
+      line-height: 1.45;
+    }
+    .year-group summary.archive-title::-webkit-details-marker { display: none; }
+    .year-group summary .archive-chevron {
+      position: absolute;
+      right: 5px;
+      top: 50%;
+      display: grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      margin: 0;
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      color: var(--accent);
+      transform: translateY(-50%);
+    }
+    .archive-chevron svg {
+      width: 16px;
+      height: 16px;
+      transition: transform .2s ease;
+    }
+    .year-group:not([open]) .archive-chevron {
+      animation: archive-arrow-glow 2.4s ease-in-out infinite;
+    }
+    .year-group:not([open]) .archive-chevron svg {
+      animation: archive-arrow-bounce 2.4s ease-in-out infinite;
+    }
+    .year-group[open] .archive-chevron svg { transform: rotate(180deg); }
+    @keyframes archive-arrow-bounce {
+      0%, 45%, 100% { transform: translateY(0); }
+      60% { transform: translateY(3px); }
+      75% { transform: translateY(0); }
+    }
+    @keyframes archive-arrow-glow {
+      0%, 45%, 100% { box-shadow: 0 0 0 transparent; }
+      60% { box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 45%, transparent); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .year-group:not([open]) .archive-chevron,
+      .year-group:not([open]) .archive-chevron svg {
+        animation: none;
+      }
+      .archive-chevron svg { transition: none; }
+    }
+    .year-months {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 9px;
+    }
+    .year-months .period { min-width: 0; min-height: 54px; }
+    .year-months .period b { white-space: normal; }
+    .year-months .period small { text-align: center; }
+    .current-link:not([href]) { opacity: .65; }
+    @media (min-width: 520px) {
+      .year-months { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+    @media (max-width: 290px) {
+      .year-months { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .edit-links-button, .editor-actions button {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 14px;
+      background: var(--panel-2);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .edit-links-button {
+      display: block;
+      margin: 0 auto 10px;
+      border-color: rgba(95,145,255,.45);
+      background: rgba(95,145,255,.14);
+    }
+    .link-editor {
+      width: min(440px, calc(100% - 28px));
+      max-height: calc(100% - 28px);
+      overflow: auto;
+      margin: auto;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel-2);
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+    .link-editor::backdrop { background: rgba(0,0,0,.68); }
+    .link-editor h2 { font-size: 20px; margin-bottom: 8px; }
+    .link-editor p { color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .editor-field { display: grid; gap: 5px; margin-top: 14px; font-size: 14px; }
+    .editor-field select, .editor-field input {
+      width: 100%;
+      min-width: 0;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+    }
+    .editor-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .editor-actions .save-link { background: #254b9c; }
+    .link-editor .editor-status { margin-top: 10px; min-height: 20px; color: var(--text); }
   </style>
 </head>
 
@@ -961,7 +1096,8 @@
   <div class="snow-layer" aria-hidden="true"></div>
 
   <main class="app">
-    <section class="workspace attendance" data-period-group>
+    <button type="button" class="edit-links-button" id="openLinkEditor">Cập nhật link tháng</button>
+    <section class="workspace attendance" data-period-group data-kind="attendance">
       <div class="workspace-head">
         <div class="workspace-title">
           <strong>BẢNG CHẤM CÔNG</strong>
@@ -970,26 +1106,18 @@
 
       <a class="current-link" data-current-link>
         <div class="current-copy">
-          <small>Tháng hiện tại</small>
-          <strong>Tháng 08/2026</strong>
+          <small>THÁNG MỚI NHẤT</small>
+          <strong>Chưa cập nhật</strong>
           <span>Chạm để mở bảng chấm công</span>
         </div>
         <span class="arrow" aria-hidden="true">↗</span>
       </a>
 
-      <div class="period-label">Các tháng khác</div>
-      <div class="periods" aria-label="Các tháng chấm công khác">
-        <a class="period" data-url-key="CHAM_CONG_01_07_2026" data-period="2026-07"><b>THÁNG 07</b><small>1 tháng trước</small></a>
-        <a class="period" data-url-key="CHAM_CONG_01_08_2026" data-period="2026-08" hidden><b>THÁNG 08</b><small>Tháng hiện tại</small></a>
-        <a class="period disabled" data-url-key="CHAM_CONG_01_09_2026" data-period="2026-09" aria-disabled="true"><b>THÁNG 09</b><small>Chưa cập nhật</small></a>
-        <a class="period disabled" data-url-key="CHAM_CONG_01_10_2026" data-period="2026-10" aria-disabled="true"><b>THÁNG 10</b><small>Chưa cập nhật</small></a>
-        <a class="period disabled" data-url-key="CHAM_CONG_01_11_2026" data-period="2026-11" aria-disabled="true"><b>THÁNG 11</b><small>Chưa cập nhật</small></a>
-        <a class="period disabled" data-url-key="CHAM_CONG_01_12_2026" data-period="2026-12" aria-disabled="true"><b>THÁNG 12</b><small>Chưa cập nhật</small></a>
-      </div>
+      <div class="year-groups" data-year-groups></div>
 
     </section>
 
-    <section class="workspace cash" data-period-group>
+    <section class="workspace cash" data-period-group data-kind="cash">
       <div class="workspace-head">
         <div class="workspace-title">
           <strong>TIỀN MẶT</strong>
@@ -998,22 +1126,14 @@
 
       <a class="current-link" data-current-link>
         <div class="current-copy">
-          <small>Tháng hiện tại</small>
-          <strong>Tháng 08/2026</strong>
+          <small>THÁNG MỚI NHẤT</small>
+          <strong>Chưa cập nhật</strong>
           <span>Chạm để mở bảng thu chi</span>
         </div>
         <span class="arrow" aria-hidden="true">↗</span>
       </a>
 
-      <div class="period-label">Các tháng khác</div>
-      <div class="periods" aria-label="Các tháng tiền mặt khác">
-        <a class="period" data-url-key="TIEN_MAT_01_07_2026" data-period="2026-07"><b>THÁNG 07</b><small>1 tháng trước</small></a>
-        <a class="period" data-url-key="TIEN_MAT_01_08_2026" data-period="2026-08" hidden><b>THÁNG 08</b><small>Tháng hiện tại</small></a>
-        <a class="period disabled" data-url-key="TIEN_MAT_01_09_2026" data-period="2026-09" aria-disabled="true"><b>THÁNG 09</b><small>Chưa cập nhật</small></a>
-        <a class="period disabled" data-url-key="TIEN_MAT_01_10_2026" data-period="2026-10" aria-disabled="true"><b>THÁNG 10</b><small>Chưa cập nhật</small></a>
-        <a class="period disabled" data-url-key="TIEN_MAT_01_11_2026" data-period="2026-11" aria-disabled="true"><b>THÁNG 11</b><small>Chưa cập nhật</small></a>
-        <a class="period disabled" data-url-key="TIEN_MAT_01_12_2026" data-period="2026-12" aria-disabled="true"><b>THÁNG 12</b><small>Chưa cập nhật</small></a>
-      </div>
+      <div class="year-groups" data-year-groups></div>
     </section>
 
     <a class="warehouse" href="https://khoq2.github.io/" target="_blank" rel="noopener noreferrer">
@@ -1029,7 +1149,31 @@
 
   <div class="toast" role="status" aria-live="polite">Tháng này chưa được cập nhật.</div>
 
-  <script>
+  <dialog class="link-editor" id="linkEditor" aria-labelledby="editorTitle">
+    <h2 id="editorTitle">Cập nhật link tháng</h2>
+    <p>Chọn bảng và tháng, dán link Google Sheets rồi lưu. Để dùng trên thiết bị khác, tải HTML và thay file trên GitHub Pages.</p>
+    <form id="linkEditorForm">
+      <label class="editor-field">Loại bảng
+        <select id="editorKind">
+          <option value="attendance">Bảng chấm công</option>
+          <option value="cash">Tiền mặt</option>
+        </select>
+      </label>
+      <label class="editor-field">Tháng
+        <select id="editorMonth"></select>
+      </label>
+      <label class="editor-field">Link Google Sheets
+        <input id="editorUrl" type="url" placeholder="Dán link Google Sheets" required>
+      </label>
+      <div class="editor-actions">
+        <button class="save-link" type="submit">Lưu link</button>
+        <button type="button" id="downloadHtml">Tải HTML đã lưu</button>
+        <button type="button" id="closeLinkEditor">Đóng</button>
+      </div>
+      <p class="editor-status" id="editorStatus" role="status" aria-live="polite"></p>
+    </form>
+  </dialog>
+  <script id="sheet-app">
     /* Nền động canvas: chạy trực tiếp trên GitHub Pages, không cần thư viện. */
     (() => {
       const canvas = document.getElementById("motionCanvas");
@@ -1275,136 +1419,220 @@
       }, 1000);
     })();
 
-    /* ======================================================================
-       🔎 DÁN LINK THÁNG MỚI TẠI ĐÂY
-
-       CÁCH LÀM CHO NHỮNG LẦN SAU:
-       1. Nhấn Ctrl + F và tìm: DÁN LINK THÁNG MỚI TẠI ĐÂY
-       2. Tìm đúng tháng và đúng loại file: CHAM_CONG hoặc TIEN_MAT.
-       3. Dán link Google Sheets vào giữa hai dấu ngoặc kép "...".
-       4. Lưu file HTML rồi tải lại trang.
-
-       VÍ DỤ:
-       const CHAM_CONG_01_10_2026 = "LINK BCC THÁNG 10";
-       const TIEN_MAT_01_10_2026 = "LINK TIỀN MẶT THÁNG 10";
-
-       Trang sẽ TỰ ĐỘNG:
-       - Chọn tháng mới nhất có link làm "Tháng hiện tại".
-       - Bật nút mở file của tháng đó.
-       - Chuyển các tháng cũ xuống danh sách lịch sử.
-
-       LƯU Ý: Không cần sửa class="disabled", tiêu đề hoặc JavaScript khác.
-       ====================================================================== */
-
-    /* ====================== LINK BẢNG CHẤM CÔNG (BCC) ====================== */
-    const CHAM_CONG_01_07_2026 = "https://docs.google.com/spreadsheets/d/1w1QXOhkaxXVktWi5Prrel8blfGkH0f20zJVp3JTyRcg/edit?usp=sharing";
-    const CHAM_CONG_01_08_2026 = "https://docs.google.com/spreadsheets/d/1MBUdWsDXPQM0xjPXbkXHQ310U8aAGctiaxGQUepr7J4/edit?usp=sharing";
-    const CHAM_CONG_01_09_2026 = "https://docs.google.com/spreadsheets/d/1AFxrR0jwqDKs05Fj46uDsq3y9L3nAcoZ4Eq1sSJFEAw/edit?usp=sharing";
-    const CHAM_CONG_01_10_2026 = "https://docs.google.com/spreadsheets/d/1LfuKsM8FUv1fJgA-9IKeH4gCznNQoNlv/edit?usp=drive_link&ouid=103662120149021517634&rtpof=true&sd=true";
-    const CHAM_CONG_01_11_2026 = "https://docs.google.com/spreadsheets/d/1PwSWxqow17aDgVwcd4_JiPmzguVJCpo8fT-COrFekA0/edit?usp=sharing";
-    const CHAM_CONG_01_12_2026 = "https://docs.google.com/spreadsheets/d/1NNQRsUOqGvAcWYkG-wJzgMDjIkhBLEh51yLPSWOPDBk/edit?usp=drive_link";
-
-    /* =========================== LINK TIỀN MẶT ============================ */
-    const TIEN_MAT_01_07_2026 = "https://docs.google.com/spreadsheets/d/1DwRZ6SCnyrH4VN8f4aM5qRq9hU2qfW_PJFEFZPRu0J4/edit?usp=drive_link";
-    const TIEN_MAT_01_08_2026 = "https://docs.google.com/spreadsheets/d/1IL7Kb4K2hWlClvzh6p4zoq1b4NeFVwfCBhpRLwKItVU/edit?usp=sharing";
-    const TIEN_MAT_01_09_2026 = "https://docs.google.com/spreadsheets/d/1mD13QIPlh0epd9CFKfRq2IMtjb84RCyzaWLSxQwV5CI/edit?usp=sharing";
-    const TIEN_MAT_01_10_2026 = "https://docs.google.com/spreadsheets/d/1P8qHKzL_eVntFCk1h43EFJYdToOLgASGkHjW2xb0DIk/edit?usp=sharing";
-    const TIEN_MAT_01_11_2026 = "https://docs.google.com/spreadsheets/d/1bwhxtXzSVdVuB8t2mYfheMlY2sl4ikxfZFa3jLMc5lI/edit?usp=sharing";
-    const TIEN_MAT_01_12_2026 = "https://docs.google.com/spreadsheets/d/1NaeNsQ5G_2y_DhQ4a8yGrgLLJtxS-DSUcSJiUwzwhvk/edit?usp=sharing";
-
-    const URLS = {
-      CHAM_CONG_01_07_2026,
-      CHAM_CONG_01_08_2026,
-      CHAM_CONG_01_09_2026,
-      CHAM_CONG_01_10_2026,
-      CHAM_CONG_01_11_2026,
-      CHAM_CONG_01_12_2026,
-      TIEN_MAT_01_07_2026,
-      TIEN_MAT_01_08_2026,
-      TIEN_MAT_01_09_2026,
-      TIEN_MAT_01_10_2026,
-      TIEN_MAT_01_11_2026,
-      TIEN_MAT_01_12_2026
+    
+    /* DÁN LINK THÁNG NĂM 2027 TẠI ĐÂY
+       Tìm "attendance" cho bảng chấm công, "cash" cho bảng tiền mặt.
+       Dán link Google Sheets vào giữa hai dấu ngoặc kép của đúng tháng.
+       Giữ dấu phẩy cuối dòng khi còn tháng tiếp theo.
+       Các link năm 2026 được giữ lại bên dưới.
+    */
+    const SHEETS = {
+      attendance: {
+        "2026-07": "https://docs.google.com/spreadsheets/d/1w1QXOhkaxXVktWi5Prrel8blfGkH0f20zJVp3JTyRcg/edit?usp=sharing",
+        "2026-08": "https://docs.google.com/spreadsheets/d/1MBUdWsDXPQM0xjPXbkXHQ310U8aAGctiaxGQUepr7J4/edit?usp=sharing",
+        "2026-09": "https://docs.google.com/spreadsheets/d/1AFxrR0jwqDKs05Fj46uDsq3y9L3nAcoZ4Eq1sSJFEAw/edit?usp=sharing",
+        "2026-10": "https://docs.google.com/spreadsheets/d/1LfuKsM8FUv1fJgA-9IKeH4gCznNQoNlv/edit?usp=drive_link&ouid=103662120149021517634&rtpof=true&sd=true",
+        "2026-11": "https://docs.google.com/spreadsheets/d/1PwSWxqow17aDgVwcd4_JiPmzguVJCpo8fT-COrFekA0/edit?usp=sharing",
+        "2026-12": "https://docs.google.com/spreadsheets/d/1NNQRsUOqGvAcWYkG-wJzgMDjIkhBLEh51yLPSWOPDBk/edit?usp=drive_link",
+        "2027-01": "https://docs.google.com/spreadsheets/d/1wR18rAl1k633EAq2ZNt0K9VXrTdY4JLH9CbgmEnAvug/edit?usp=sharing",
+        "2027-02": "",
+        "2027-03": "",
+        "2027-04": "",
+        "2027-05": "",
+        "2027-06": "",
+        "2027-07": "",
+        "2027-08": "",
+        "2027-09": "",
+        "2027-10": "",
+        "2027-11": "",
+        "2027-12": ""
+      },
+      cash: {
+        "2026-07": "https://docs.google.com/spreadsheets/d/1DwRZ6SCnyrH4VN8f4aM5qRq9hU2qfW_PJFEFZPRu0J4/edit?usp=drive_link",
+        "2026-08": "https://docs.google.com/spreadsheets/d/1IL7Kb4K2hWlClvzh6p4zoq1b4NeFVwfCBhpRLwKItVU/edit?usp=sharing",
+        "2026-09": "https://docs.google.com/spreadsheets/d/1mD13QIPlh0epd9CFKfRq2IMtjb84RCyzaWLSxQwV5CI/edit?usp=sharing",
+        "2026-10": "https://docs.google.com/spreadsheets/d/1P8qHKzL_eVntFCk1h43EFJYdToOLgASGkHjW2xb0DIk/edit?usp=sharing",
+        "2026-11": "https://docs.google.com/spreadsheets/d/1bwhxtXzSVdVuB8t2mYfheMlY2sl4ikxfZFa3jLMc5lI/edit?usp=sharing",
+        "2026-12": "https://docs.google.com/spreadsheets/d/1NaeNsQ5G_2y_DhQ4a8yGrgLLJtxS-DSUcSJiUwzwhvk/edit?usp=sharing",
+        "2027-01": "https://docs.google.com/spreadsheets/d/1_vmVNK9ZvCposH2II2tcZK1JMnAoq69HcTLaEYRYllE/edit?usp=sharing",
+        "2027-02": "",
+        "2027-03": "",
+        "2027-04": "",
+        "2027-05": "",
+        "2027-06": "",
+        "2027-07": "",
+        "2027-08": "",
+        "2027-09": "",
+        "2027-10": "",
+        "2027-11": "",
+        "2027-12": ""
+      }
     };
 
-    const toast = document.querySelector(".toast");
-    let toastTimer;
-
-    function showToast() {
-      clearTimeout(toastTimer);
-      toast.classList.add("show");
-      toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+    function validSheetUrl(value) {
+      try {
+        const url = new URL(value.trim());
+        return url.protocol === "https:" && url.hostname === "docs.google.com" &&
+          /^\/spreadsheets\/d\/[A-Za-z0-9_-]+(?:\/|$)/.test(url.pathname)
+          ? url.href : "";
+      } catch {
+        return "";
+      }
     }
 
-    function getPeriodIndex(period) {
-      const [year, month] = period.split("-").map(Number);
-      return year * 12 + month - 1;
+    // Keep the initial page markup for exporting a clean, standalone HTML file.
+    const pageTemplate = document.documentElement.cloneNode(true);
+    const storageKey = "hoang-gia-links-v1:" + location.pathname + ":" + JSON.stringify(SHEETS);
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+      for (const kind of Object.keys(SHEETS)) {
+        for (const period of Object.keys(SHEETS[kind])) {
+          const url = validSheetUrl(saved?.[kind]?.[period] || "");
+          if (url) SHEETS[kind][period] = url;
+        }
+      }
+    } catch {
+      // Storage can be unavailable for local files or private browsing.
     }
 
-    function formatPeriod(period) {
-      const [year, month] = period.split("-");
-      return `Tháng ${month}/${year}`;
-    }
-
+    function renderSheets() {
     document.querySelectorAll("[data-period-group]").forEach((group) => {
-      const currentLink = group.querySelector("[data-current-link]");
-      const currentTitle = currentLink.querySelector(".current-copy strong");
-      const periodItems = [...group.querySelectorAll(".period[data-period][data-url-key]")];
-      const linkedItems = periodItems
-        .filter((item) => (URLS[item.dataset.urlKey] || "").trim())
-        .sort((a, b) => getPeriodIndex(b.dataset.period) - getPeriodIndex(a.dataset.period));
-      const activeItem = linkedItems[0];
-
-      if (activeItem) {
-        const activeUrl = URLS[activeItem.dataset.urlKey].trim();
-        currentLink.href = activeUrl;
-        currentLink.target = "_blank";
-        currentLink.rel = "noopener noreferrer";
-        currentLink.dataset.currentPeriod = activeItem.dataset.period;
-        currentTitle.textContent = formatPeriod(activeItem.dataset.period);
+      const entries = Object.entries(SHEETS[group.dataset.kind])
+        .map(([period, value]) => ({ period, url: validSheetUrl(value) }))
+        .sort((a, b) => b.period.localeCompare(a.period));
+      const latest = entries.find(entry => entry.url);
+      const current = group.querySelector("[data-current-link]");
+      const title = current.querySelector(".current-copy strong");
+      if (latest) {
+        const [year, month] = latest.period.split("-");
+        title.textContent = "Tháng " + month + "/" + year;
+        current.href = latest.url;
+        current.target = "_blank";
+        current.rel = "noopener noreferrer";
+        current.removeAttribute("aria-disabled");
       } else {
-        currentLink.removeAttribute("href");
-        currentLink.classList.add("disabled");
-        currentLink.setAttribute("aria-disabled", "true");
-        currentTitle.textContent = "Chưa cập nhật";
-        currentLink.addEventListener("click", (event) => {
-          event.preventDefault();
-          showToast();
-        });
+        title.textContent = "Chưa cập nhật";
+        current.removeAttribute("href");
+        current.setAttribute("aria-disabled", "true");
       }
 
-      periodItems.forEach((item) => {
-        const url = (URLS[item.dataset.urlKey] || "").trim();
-        const periodLabel = item.querySelector("small");
-        const isCurrent = item === activeItem;
-
-        item.hidden = isCurrent;
-        item.toggleAttribute("aria-hidden", isCurrent);
-
-        if (url) {
-          item.href = url;
-          item.target = "_blank";
-          item.rel = "noopener noreferrer";
-          item.classList.remove("disabled");
-          item.removeAttribute("aria-disabled");
-
-          if (!isCurrent) {
-            const monthDifference = getPeriodIndex(activeItem.dataset.period) - getPeriodIndex(item.dataset.period);
-            periodLabel.textContent = `${monthDifference} tháng trước`;
-          }
+      const container = group.querySelector("[data-year-groups]");
+      container.replaceChildren();
+      const years = [...new Set(entries.map(entry => entry.period.slice(0, 4)))];
+      years.forEach((year) => {
+        const months = entries.filter(entry => entry.period.startsWith(year + "-")).reverse();
+        const details = document.createElement("details");
+        details.className = "year-group";
+        details.open = year === years[0];
+        const summary = document.createElement("summary");
+        if (year === "2026") {
+          summary.className = "archive-title";
+          summary.textContent = group.dataset.kind === "attendance"
+            ? "BẢNG CHẤM CÔNG THÁNG CŨ 2026"
+            : "TIỀN MẶT THÁNG CŨ 2026";
+          const arrow = document.createElement("span");
+          arrow.className = "archive-chevron";
+          arrow.setAttribute("aria-hidden", "true");
+          arrow.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+          summary.appendChild(arrow);
         } else {
-          item.removeAttribute("href");
-          item.classList.add("disabled");
-          item.setAttribute("aria-disabled", "true");
-          periodLabel.textContent = "Chưa cập nhật";
-          item.addEventListener("click", (event) => {
-            event.preventDefault();
-            showToast();
-          });
+          summary.textContent = "Năm " + year;
+          const count = document.createElement("span");
+          count.textContent = "Đã cập nhật " + months.filter(entry => entry.url).length + "/" + months.length;
+          summary.appendChild(count);
         }
+        details.appendChild(summary);
+        const grid = document.createElement("div");
+        grid.className = "year-months";
+        months.forEach(({ period, url }) => {
+          const item = document.createElement(url ? "a" : "span");
+          item.className = url ? "period" : "period disabled";
+          const label = document.createElement("b");
+          label.textContent = "THÁNG " + period.slice(5);
+          const status = document.createElement("small");
+          status.textContent = url ? "Đã cập nhật" : "Chưa cập nhật";
+          if (url) {
+            item.href = url;
+            item.target = "_blank";
+            item.rel = "noopener noreferrer";
+            item.setAttribute("aria-label", "Mở bảng tháng " + period.slice(5) + "/" + year);
+          }
+          item.append(label, status);
+          grid.appendChild(item);
+        });
+        details.appendChild(grid);
+        container.appendChild(details);
       });
     });
+    }
+    renderSheets();
 
+    const editor = document.getElementById("linkEditor");
+    const kindField = document.getElementById("editorKind");
+    const monthField = document.getElementById("editorMonth");
+    const urlField = document.getElementById("editorUrl");
+    const status = document.getElementById("editorStatus");
+
+    function fillEditorUrl() {
+      urlField.value = SHEETS[kindField.value][monthField.value] || "";
+      status.textContent = "";
+    }
+
+    document.getElementById("openLinkEditor").addEventListener("click", () => {
+      editor.showModal();
+    });
+    document.getElementById("closeLinkEditor").addEventListener("click", () => editor.close());
+    for (const period of Object.keys(SHEETS.attendance)) {
+      const [year, month] = period.split("-");
+      monthField.add(new Option("Tháng " + month + "/" + year, period));
+    }
+    const firstEmpty = Object.keys(SHEETS.attendance).find(period => !SHEETS.attendance[period]);
+    if (firstEmpty) monthField.value = firstEmpty;
+    fillEditorUrl();
+    kindField.addEventListener("change", fillEditorUrl);
+    monthField.addEventListener("change", fillEditorUrl);
+
+    document.getElementById("linkEditorForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const url = validSheetUrl(urlField.value);
+      if (!url) {
+        status.textContent = "Vui lòng dán link Google Sheets hợp lệ.";
+        urlField.focus();
+        return;
+      }
+      SHEETS[kindField.value][monthField.value] = url;
+      renderSheets();
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(SHEETS));
+        status.textContent = "Đã lưu trên trình duyệt này. Tải HTML để cập nhật trang chung.";
+      } catch {
+        status.textContent = "Đã cập nhật trong phiên này. Hãy tải HTML để giữ thay đổi.";
+      }
+    });
+
+    document.getElementById("downloadHtml").addEventListener("click", () => {
+      const copy = pageTemplate.cloneNode(true);
+      const script = copy.querySelector("#sheet-app");
+      const source = script.textContent;
+      const start = source.indexOf("const SHEETS = {");
+      const end = source.indexOf("function validSheetUrl", start);
+      if (start < 0 || end < 0) {
+        status.textContent = "Không thể xuất HTML. Vui lòng thử lại.";
+        return;
+      }
+      const config = JSON.stringify(SHEETS, null, 2).replaceAll("<", String.fromCharCode(92) + "u003c");
+      script.textContent = source.slice(0, start) + "const SHEETS = " + config + ";" +
+        String.fromCharCode(10, 10) + "    " + source.slice(end);
+      const file = new Blob(["<!DOCTYPE html>", String.fromCharCode(10), copy.outerHTML],
+        { type: "text/html;charset=utf-8" });
+      const downloadUrl = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = "Hoang-Gia-2026-2027.html";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+      status.textContent = "Đã tạo HTML từ các link đã lưu.";
+    });
   </script>
 </body>
 </html>
