@@ -39,6 +39,8 @@
       min-height: 100vh;
       min-height: 100dvh;
       padding: max(10px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom));
+      padding-left: max(12px, env(safe-area-inset-left));
+      padding-right: max(12px, env(safe-area-inset-right));
       overflow-x: hidden;
       background:
         radial-gradient(circle at 8% 0%, rgba(255, 64, 80, .17), transparent 24rem),
@@ -658,13 +660,38 @@
     }
 
     .footer {
+      opacity: .2;
       padding: 19px 4px 6px;
       color: #7a8290;
       text-align: center;
       font-size: 10px;
       letter-spacing: .4px;
-      animation: footer-dream 6.5s ease-in-out infinite;
-      will-change: opacity, filter, text-shadow;
+    }
+
+    @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+      .footer {
+        background: linear-gradient(100deg,
+          #ff4050 0%, #ff963d 7.14%, #ffe45c 14.28%, #35df91 21.42%,
+          #36d9ed 28.56%, #648aff 35.7%, #c26aff 42.84%, #ff4050 50%,
+          #ff963d 57.14%, #ffe45c 64.28%, #35df91 71.42%, #36d9ed 78.56%,
+          #648aff 85.7%, #c26aff 92.84%, #ff4050 100%);
+        background-size: 200% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: footer-scan 5s linear infinite;
+      }
+    }
+    @keyframes footer-scan {
+      from { background-position: 0% 0; }
+      to { background-position: 100% 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .footer {
+        animation: none;
+        background: none;
+        color: #8993a5;
+      }
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -867,7 +894,10 @@
     }
 
     @media (max-width: 360px) {
-      body { padding-right: 9px; padding-left: 9px; }
+      body {
+        padding-right: max(9px, env(safe-area-inset-right));
+        padding-left: max(9px, env(safe-area-inset-left));
+      }
       .workspace { padding: 14px; }
       .periods { gap: 5px; }
       .workspace-head { gap: 8px; }
@@ -892,52 +922,6 @@
       .orb-green { width: 94vw; }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto !important; }
-
-      .workspace,
-      .warehouse {
-        animation: none !important;
-      }
-
-      body::before { animation-duration: 44s !important; }
-      .orb-red { animation-duration: 20s !important; }
-      .orb-blue { animation-duration: 24s !important; }
-      .orb-green { animation-duration: 22s !important; }
-      .motion-bg::after { animation-duration: 14s !important; }
-
-      .current-copy small,
-      .warehouse-copy small {
-        animation: current-text-scan 5.2s linear infinite !important;
-      }
-
-      .current-copy small::before,
-      .warehouse-copy small::before {
-        animation-duration: 5.2s !important;
-      }
-
-      .current-link::before {
-        animation: current-button-scan 7s ease-in-out infinite !important;
-      }
-
-      a.period {
-        animation: old-period-pulse 5.5s ease-in-out infinite !important;
-      }
-
-      a.period small {
-        animation: old-text-glow 5.5s ease-in-out infinite !important;
-      }
-
-      a.period::after {
-        animation: old-period-scan 7s ease-in-out infinite !important;
-      }
-
-      a.period.disabled,
-      a.period.disabled small {
-        animation: none !important;
-      }
-    }
-
     .page-hidden *,
     .page-hidden *::before,
     .page-hidden *::after {
@@ -947,6 +931,139 @@
     :focus-visible {
       outline: 2px solid var(--blue);
       outline-offset: 3px;
+    }
+  
+    .year-groups { margin-top: 14px; display: grid; gap: 8px; }
+    .year-group {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      background: rgba(255,255,255,.018);
+    }
+    .year-group summary {
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 4px 2px;
+    }
+    .year-group summary span {
+      margin-left: 8px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 400;
+    }
+    .year-group summary.archive-title {
+      position: relative;
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .55px;
+      color: #b3bdcc;
+      background: rgba(140, 149, 166, .07);
+      border: 1px dashed rgba(160, 173, 192, .28);
+      border-radius: 9px;
+      list-style: none;
+      padding: 8px 34px;
+      text-align: center;
+      line-height: 1.45;
+    }
+    .year-group summary.archive-title::-webkit-details-marker { display: none; }
+    .year-group summary .archive-chevron {
+      position: absolute;
+      right: 5px;
+      top: 50%;
+      display: grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      margin: 0;
+      border: 1px solid rgba(174, 187, 205, .35);
+      border-radius: 50%;
+      background: rgba(174, 187, 205, .09);
+      color: #b3bdcc;
+      transform: translateY(-50%);
+    }
+    .archive-chevron svg {
+      width: 16px;
+      height: 16px;
+      transition: transform .2s ease;
+    }
+    .year-group:not([open]) .archive-chevron {
+      animation: archive-arrow-glow 2.4s ease-in-out infinite;
+    }
+    .year-group:not([open]) .archive-chevron svg {
+      animation: archive-arrow-bounce 2.4s ease-in-out infinite;
+    }
+    .year-group[open] .archive-chevron svg { transform: rotate(180deg); }
+    @keyframes archive-arrow-bounce {
+      0%, 45%, 100% { transform: translateY(0); }
+      60% { transform: translateY(3px); }
+      75% { transform: translateY(0); }
+    }
+    @keyframes archive-arrow-glow {
+      0%, 45%, 100% { box-shadow: 0 0 0 transparent; }
+      60% { box-shadow: 0 0 10px rgba(174, 187, 205, .35); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .year-group:not([open]) .archive-chevron,
+      .year-group:not([open]) .archive-chevron svg {
+        animation: none;
+      }
+      .archive-chevron svg { transition: none; }
+    }
+    .year-months {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 9px;
+    }
+    .year-months .period { min-width: 0; min-height: 54px; }
+    .year-months .period b { white-space: normal; }
+    .year-months .period small { text-align: center; }
+    .current-link:not([href]) { opacity: .65; }
+    @media (min-width: 520px) {
+      .year-months { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+    @media (max-width: 290px) {
+      .year-months { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px), (pointer: coarse), (max-height: 500px) and (max-width: 1000px) {
+      .year-group summary {
+        min-height: 44px;
+        align-content: center;
+      }
+      .year-group summary.archive-title {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .workspace {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background-color: #10141c;
+      }
+      .orb {
+        filter: blur(24px);
+        mix-blend-mode: normal;
+        will-change: auto;
+      }
+      .motion-bg::after { filter: blur(16px); }
+      body::before { animation: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+      #motionCanvas, .snow-layer { display: none; }
+      .current-copy small, .warehouse-copy small, .footer {
+        color: var(--text);
+        background: none;
+        -webkit-text-fill-color: currentColor;
+      }
     }
   </style>
 </head>
@@ -961,7 +1078,8 @@
   <div class="snow-layer" aria-hidden="true"></div>
 
   <main class="app">
-    <section class="workspace attendance" data-period-group>
+
+    <section class="workspace attendance" data-period-group data-kind="attendance">
       <div class="workspace-head">
         <div class="workspace-title">
           <strong>BẢNG CHẤM CÔNG</strong>
@@ -970,26 +1088,18 @@
 
       <a class="current-link" data-current-link>
         <div class="current-copy">
-          <small>Tháng hiện tại</small>
-          <strong>Tháng 08/2026</strong>
+          <small>THÁNG MỚI NHẤT</small>
+          <strong>Chưa cập nhật</strong>
           <span>Chạm để mở bảng chấm công</span>
         </div>
         <span class="arrow" aria-hidden="true">↗</span>
       </a>
 
-      <div class="period-label">Các tháng khác</div>
-      <div class="periods" aria-label="Các tháng chấm công khác">
-        <a class="period" data-url-key="CHAM_CONG_01_07_2026" data-period="2026-07"><b>THÁNG 07</b><small>1 tháng trước</small></a>
-        <a class="period" data-url-key="CHAM_CONG_01_08_2026" data-period="2026-08" hidden><b>THÁNG 08</b><small>Tháng hiện tại</small></a>
-        <a class="period disabled" data-url-key="CHAM_CONG_01_09_2026" data-period="2026-09" aria-disabled="true"><b>THÁNG 09</b><small>Chưa cập nhật</small></a>
-        <a class="period disabled" data-url-key="CHAM_CONG_01_10_2026" data-period="2026-10" aria-disabled="true"><b>THÁNG 10</b><small>Chưa cập nhật</small></a>
-        <a class="period disabled" data-url-key="CHAM_CONG_01_11_2026" data-period="2026-11" aria-disabled="true"><b>THÁNG 11</b><small>Chưa cập nhật</small></a>
-        <a class="period disabled" data-url-key="CHAM_CONG_01_12_2026" data-period="2026-12" aria-disabled="true"><b>THÁNG 12</b><small>Chưa cập nhật</small></a>
-      </div>
+      <div class="year-groups" data-year-groups></div>
 
     </section>
 
-    <section class="workspace cash" data-period-group>
+    <section class="workspace cash" data-period-group data-kind="cash">
       <div class="workspace-head">
         <div class="workspace-title">
           <strong>TIỀN MẶT</strong>
@@ -998,22 +1108,14 @@
 
       <a class="current-link" data-current-link>
         <div class="current-copy">
-          <small>Tháng hiện tại</small>
-          <strong>Tháng 08/2026</strong>
+          <small>THÁNG MỚI NHẤT</small>
+          <strong>Chưa cập nhật</strong>
           <span>Chạm để mở bảng thu chi</span>
         </div>
         <span class="arrow" aria-hidden="true">↗</span>
       </a>
 
-      <div class="period-label">Các tháng khác</div>
-      <div class="periods" aria-label="Các tháng tiền mặt khác">
-        <a class="period" data-url-key="TIEN_MAT_01_07_2026" data-period="2026-07"><b>THÁNG 07</b><small>1 tháng trước</small></a>
-        <a class="period" data-url-key="TIEN_MAT_01_08_2026" data-period="2026-08" hidden><b>THÁNG 08</b><small>Tháng hiện tại</small></a>
-        <a class="period disabled" data-url-key="TIEN_MAT_01_09_2026" data-period="2026-09" aria-disabled="true"><b>THÁNG 09</b><small>Chưa cập nhật</small></a>
-        <a class="period disabled" data-url-key="TIEN_MAT_01_10_2026" data-period="2026-10" aria-disabled="true"><b>THÁNG 10</b><small>Chưa cập nhật</small></a>
-        <a class="period disabled" data-url-key="TIEN_MAT_01_11_2026" data-period="2026-11" aria-disabled="true"><b>THÁNG 11</b><small>Chưa cập nhật</small></a>
-        <a class="period disabled" data-url-key="TIEN_MAT_01_12_2026" data-period="2026-12" aria-disabled="true"><b>THÁNG 12</b><small>Chưa cập nhật</small></a>
-      </div>
+      <div class="year-groups" data-year-groups></div>
     </section>
 
     <a class="warehouse" href="https://khoq2.github.io/" target="_blank" rel="noopener noreferrer">
@@ -1024,16 +1126,20 @@
       <span class="warehouse-arrow" aria-hidden="true">↗</span>
     </a>
 
-    <footer class="footer">Design by Pham Van Chuong · © 2026</footer>
+    <footer class="footer">Design by Pham Van Chuong · © 2027</footer>
   </main>
 
   <div class="toast" role="status" aria-live="polite">Tháng này chưa được cập nhật.</div>
 
-  <script>
+  <script id="sheet-app">
+    const mobileDisplayQuery = window.matchMedia("(max-width: 600px), (pointer: coarse), (max-height: 500px) and (max-width: 1000px)");
+    function isMobileDisplay() { return mobileDisplayQuery.matches; }
+
     /* Nền động canvas: chạy trực tiếp trên GitHub Pages, không cần thư viện. */
     (() => {
       const canvas = document.getElementById("motionCanvas");
       const context = canvas.getContext("2d", { alpha: true });
+      const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
       const pointer = { x: -9999, y: -9999, active: false };
       const colors = [
         [255, 64, 80],
@@ -1075,9 +1181,9 @@
         canvas.height = Math.round(height * pixelRatio);
         context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
-        const mobile = width < 600;
+        const mobile = isMobileDisplay();
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const particleCount = reducedMotion ? 12 : mobile ? 22 : 34;
+        const particleCount = reducedMotion ? 0 : mobile ? 14 : 34;
         particles = Array.from({ length: particleCount }, createParticle);
       }
 
@@ -1102,7 +1208,7 @@
         if (document.hidden) { frameId = 0; return; }
         frameId = requestAnimationFrame(drawFrame);
 
-        const frameDelay = 1000 / 30;
+        const frameDelay = 1000 / (isMobileDisplay() ? 24 : 30);
         if (time - previousFrame < frameDelay) return;
         const step = Math.min((time - previousFrame) / 16.67, 2.2);
         previousFrame = time;
@@ -1192,6 +1298,7 @@
         resizeFrame = requestAnimationFrame(resizeCanvas);
       }, { passive: true });
       window.addEventListener("pointermove", (event) => {
+        if (event.pointerType !== "mouse") return;
         pointer.x = event.clientX;
         pointer.y = event.clientY;
         pointer.active = true;
@@ -1201,11 +1308,25 @@
       });
 
       function startBackground() {
-        if (started || document.hidden) return;
+        if (started || document.hidden || motionPreference.matches || !context) return;
         started = true;
         resizeCanvas();
         frameId = requestAnimationFrame(drawFrame);
       }
+
+      const onMotionChange = () => {
+        if (motionPreference.matches) {
+          cancelAnimationFrame(frameId);
+          frameId = 0;
+          started = false;
+          pointer.active = false;
+          if (context) context.clearRect(0, 0, canvas.width, canvas.height);
+        } else {
+          startBackground();
+        }
+      };
+      if (motionPreference.addEventListener) motionPreference.addEventListener("change", onMotionChange);
+      else if (motionPreference.addListener) motionPreference.addListener(onMotionChange);
 
       document.addEventListener("visibilitychange", () => {
         document.documentElement.classList.toggle("page-hidden", document.hidden);
@@ -1232,12 +1353,13 @@
     /* Tuyết điểm nhẹ: mỗi đợt chỉ có vài bông và cách nhau khá lâu. */
     (() => {
       const snowLayer = document.querySelector(".snow-layer");
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
       let snowTimer;
 
       function createSnowflake() {
+        if (document.hidden || motionPreference.matches) return;
         const snowflake = document.createElement("span");
-        const duration = reducedMotion ? 15 + Math.random() * 4 : 11 + Math.random() * 5;
+        const duration = 11 + Math.random() * 5;
         snowflake.className = "snowflake";
         snowflake.style.setProperty("--snow-left", `${4 + Math.random() * 92}%`);
         snowflake.style.setProperty("--snow-size", `${3 + Math.random() * 2.5}px`);
@@ -1251,13 +1373,13 @@
 
       function scheduleSnow() {
         clearTimeout(snowTimer);
-        if (document.hidden) return;
-        const delay = reducedMotion
-          ? 15000 + Math.random() * 9000
+        if (document.hidden || motionPreference.matches) return;
+        const delay = isMobileDisplay()
+          ? 12000 + Math.random() * 8000
           : 8000 + Math.random() * 8000;
         snowTimer = setTimeout(() => {
-          const mobile = window.innerWidth < 600;
-          const flakeCount = reducedMotion ? 1 : mobile ? 1 : 2;
+          const mobile = isMobileDisplay();
+          const flakeCount = mobile ? 1 : 2;
           for (let index = 0; index < flakeCount; index += 1) {
             setTimeout(createSnowflake, index * 900);
           }
@@ -1266,6 +1388,8 @@
       }
 
       document.addEventListener("visibilitychange", scheduleSnow, { passive: true });
+      if (motionPreference.addEventListener) motionPreference.addEventListener("change", scheduleSnow);
+      else if (motionPreference.addListener) motionPreference.addListener(scheduleSnow);
       snowTimer = setTimeout(() => {
         if (!document.hidden) {
           createSnowflake();
@@ -1275,135 +1399,151 @@
       }, 1000);
     })();
 
-    /* ======================================================================
-       🔎 DÁN LINK THÁNG MỚI TẠI ĐÂY
-
-       CÁCH LÀM CHO NHỮNG LẦN SAU:
-       1. Nhấn Ctrl + F và tìm: DÁN LINK THÁNG MỚI TẠI ĐÂY
-       2. Tìm đúng tháng và đúng loại file: CHAM_CONG hoặc TIEN_MAT.
-       3. Dán link Google Sheets vào giữa hai dấu ngoặc kép "...".
-       4. Lưu file HTML rồi tải lại trang.
-
-       VÍ DỤ:
-       const CHAM_CONG_01_10_2026 = "LINK BCC THÁNG 10";
-       const TIEN_MAT_01_10_2026 = "LINK TIỀN MẶT THÁNG 10";
-
-       Trang sẽ TỰ ĐỘNG:
-       - Chọn tháng mới nhất có link làm "Tháng hiện tại".
-       - Bật nút mở file của tháng đó.
-       - Chuyển các tháng cũ xuống danh sách lịch sử.
-
-       LƯU Ý: Không cần sửa class="disabled", tiêu đề hoặc JavaScript khác.
-       ====================================================================== */
-
-    /* ====================== LINK BẢNG CHẤM CÔNG (BCC) ====================== */
-    const CHAM_CONG_01_07_2026 = "https://docs.google.com/spreadsheets/d/1w1QXOhkaxXVktWi5Prrel8blfGkH0f20zJVp3JTyRcg/edit?usp=sharing";
-    const CHAM_CONG_01_08_2026 = "https://docs.google.com/spreadsheets/d/1MBUdWsDXPQM0xjPXbkXHQ310U8aAGctiaxGQUepr7J4/edit?usp=sharing";
-    const CHAM_CONG_01_09_2026 = "https://docs.google.com/spreadsheets/d/1AFxrR0jwqDKs05Fj46uDsq3y9L3nAcoZ4Eq1sSJFEAw/edit?usp=sharing";
-    const CHAM_CONG_01_10_2026 = "https://docs.google.com/spreadsheets/d/1LfuKsM8FUv1fJgA-9IKeH4gCznNQoNlv/edit?usp=drive_link&ouid=103662120149021517634&rtpof=true&sd=true";
-    const CHAM_CONG_01_11_2026 = "https://docs.google.com/spreadsheets/d/1PwSWxqow17aDgVwcd4_JiPmzguVJCpo8fT-COrFekA0/edit?usp=sharing";
-    const CHAM_CONG_01_12_2026 = "https://docs.google.com/spreadsheets/d/1NNQRsUOqGvAcWYkG-wJzgMDjIkhBLEh51yLPSWOPDBk/edit?usp=drive_link";
-
-    /* =========================== LINK TIỀN MẶT ============================ */
-    const TIEN_MAT_01_07_2026 = "https://docs.google.com/spreadsheets/d/1DwRZ6SCnyrH4VN8f4aM5qRq9hU2qfW_PJFEFZPRu0J4/edit?usp=drive_link";
-    const TIEN_MAT_01_08_2026 = "https://docs.google.com/spreadsheets/d/1IL7Kb4K2hWlClvzh6p4zoq1b4NeFVwfCBhpRLwKItVU/edit?usp=sharing";
-    const TIEN_MAT_01_09_2026 = "https://docs.google.com/spreadsheets/d/1mD13QIPlh0epd9CFKfRq2IMtjb84RCyzaWLSxQwV5CI/edit?usp=sharing";
-    const TIEN_MAT_01_10_2026 = "https://docs.google.com/spreadsheets/d/1P8qHKzL_eVntFCk1h43EFJYdToOLgASGkHjW2xb0DIk/edit?usp=sharing";
-    const TIEN_MAT_01_11_2026 = "https://docs.google.com/spreadsheets/d/1bwhxtXzSVdVuB8t2mYfheMlY2sl4ikxfZFa3jLMc5lI/edit?usp=sharing";
-    const TIEN_MAT_01_12_2026 = "https://docs.google.com/spreadsheets/d/1NaeNsQ5G_2y_DhQ4a8yGrgLLJtxS-DSUcSJiUwzwhvk/edit?usp=sharing";
-
-    const URLS = {
-      CHAM_CONG_01_07_2026,
-      CHAM_CONG_01_08_2026,
-      CHAM_CONG_01_09_2026,
-      CHAM_CONG_01_10_2026,
-      CHAM_CONG_01_11_2026,
-      CHAM_CONG_01_12_2026,
-      TIEN_MAT_01_07_2026,
-      TIEN_MAT_01_08_2026,
-      TIEN_MAT_01_09_2026,
-      TIEN_MAT_01_10_2026,
-      TIEN_MAT_01_11_2026,
-      TIEN_MAT_01_12_2026
+    
+    /* TÌM LINK NHANH BẰNG CTRL + F
+       Tìm theo nhãn LINK BCC hoặc LINK TM, kèm tháng và năm ở cuối dòng.
+       Dán link Google Sheets vào giữa hai dấu ngoặc kép của đúng tháng.
+       Giữ dấu phẩy cuối dòng khi còn tháng tiếp theo.
+       Các link năm 2026 được giữ lại bên dưới.
+    */
+    const SHEETS = {
+      attendance: {
+        "2026-07": "https://docs.google.com/spreadsheets/d/1w1QXOhkaxXVktWi5Prrel8blfGkH0f20zJVp3JTyRcg/edit?usp=sharing", // LINK BCC 07/2026
+        "2026-08": "https://docs.google.com/spreadsheets/d/1MBUdWsDXPQM0xjPXbkXHQ310U8aAGctiaxGQUepr7J4/edit?usp=sharing", // LINK BCC 08/2026
+        "2026-09": "https://docs.google.com/spreadsheets/d/1AFxrR0jwqDKs05Fj46uDsq3y9L3nAcoZ4Eq1sSJFEAw/edit?usp=sharing", // LINK BCC 09/2026
+        "2026-10": "https://docs.google.com/spreadsheets/d/1LfuKsM8FUv1fJgA-9IKeH4gCznNQoNlv/edit?usp=drive_link&ouid=103662120149021517634&rtpof=true&sd=true", // LINK BCC 10/2026
+        "2026-11": "https://docs.google.com/spreadsheets/d/1PwSWxqow17aDgVwcd4_JiPmzguVJCpo8fT-COrFekA0/edit?usp=sharing", // LINK BCC 11/2026
+        "2026-12": "https://docs.google.com/spreadsheets/d/1NNQRsUOqGvAcWYkG-wJzgMDjIkhBLEh51yLPSWOPDBk/edit?usp=drive_link", // LINK BCC 12/2026
+        "2027-01": "https://docs.google.com/spreadsheets/d/1wR18rAl1k633EAq2ZNt0K9VXrTdY4JLH9CbgmEnAvug/edit?usp=sharing", // LINK BCC 01/2027
+        "2027-02": "", // LINK BCC 02/2027
+        "2027-03": "", // LINK BCC 03/2027
+        "2027-04": "", // LINK BCC 04/2027
+        "2027-05": "", // LINK BCC 05/2027
+        "2027-06": "", // LINK BCC 06/2027
+        "2027-07": "", // LINK BCC 07/2027
+        "2027-08": "", // LINK BCC 08/2027
+        "2027-09": "", // LINK BCC 09/2027
+        "2027-10": "", // LINK BCC 10/2027
+        "2027-11": "", // LINK BCC 11/2027
+        "2027-12": "" // LINK BCC 12/2027
+      },
+      cash: {
+        "2026-07": "https://docs.google.com/spreadsheets/d/1DwRZ6SCnyrH4VN8f4aM5qRq9hU2qfW_PJFEFZPRu0J4/edit?usp=drive_link", // LINK TM 07/2026
+        "2026-08": "https://docs.google.com/spreadsheets/d/1IL7Kb4K2hWlClvzh6p4zoq1b4NeFVwfCBhpRLwKItVU/edit?usp=sharing", // LINK TM 08/2026
+        "2026-09": "https://docs.google.com/spreadsheets/d/1mD13QIPlh0epd9CFKfRq2IMtjb84RCyzaWLSxQwV5CI/edit?usp=sharing", // LINK TM 09/2026
+        "2026-10": "https://docs.google.com/spreadsheets/d/1P8qHKzL_eVntFCk1h43EFJYdToOLgASGkHjW2xb0DIk/edit?usp=sharing", // LINK TM 10/2026
+        "2026-11": "https://docs.google.com/spreadsheets/d/1bwhxtXzSVdVuB8t2mYfheMlY2sl4ikxfZFa3jLMc5lI/edit?usp=sharing", // LINK TM 11/2026
+        "2026-12": "https://docs.google.com/spreadsheets/d/1NaeNsQ5G_2y_DhQ4a8yGrgLLJtxS-DSUcSJiUwzwhvk/edit?usp=sharing", // LINK TM 12/2026
+        "2027-01": "https://docs.google.com/spreadsheets/d/1_vmVNK9ZvCposH2II2tcZK1JMnAoq69HcTLaEYRYllE/edit?usp=sharing", // LINK TM 01/2027
+        "2027-02": "", // LINK TM 02/2027
+        "2027-03": "", // LINK TM 03/2027
+        "2027-04": "", // LINK TM 04/2027
+        "2027-05": "", // LINK TM 05/2027
+        "2027-06": "", // LINK TM 06/2027
+        "2027-07": "", // LINK TM 07/2027
+        "2027-08": "", // LINK TM 08/2027
+        "2027-09": "", // LINK TM 09/2027
+        "2027-10": "", // LINK TM 10/2027
+        "2027-11": "", // LINK TM 11/2027
+        "2027-12": "" // LINK TM 12/2027
+      }
     };
 
-    const toast = document.querySelector(".toast");
-    let toastTimer;
-
-    function showToast() {
-      clearTimeout(toastTimer);
-      toast.classList.add("show");
-      toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+    function validSheetUrl(value) {
+      try {
+        const url = new URL(value.trim());
+        return url.protocol === "https:" && url.hostname === "docs.google.com" &&
+          /^\/spreadsheets\/d\/[A-Za-z0-9_-]+(?:\/|$)/.test(url.pathname)
+          ? url.href : "";
+      } catch {
+        return "";
+      }
     }
 
-    function getPeriodIndex(period) {
-      const [year, month] = period.split("-").map(Number);
-      return year * 12 + month - 1;
+    const storageKey = "hoang-gia-links-v1:" + location.pathname + ":" + JSON.stringify(SHEETS);
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+      for (const kind of Object.keys(SHEETS)) {
+        for (const period of Object.keys(SHEETS[kind])) {
+          const url = validSheetUrl(saved?.[kind]?.[period] || "");
+          if (url) SHEETS[kind][period] = url;
+        }
+      }
+    } catch {
+      // Storage can be unavailable for local files or private browsing.
     }
 
-    function formatPeriod(period) {
-      const [year, month] = period.split("-");
-      return `Tháng ${month}/${year}`;
-    }
-
+    function renderSheets() {
     document.querySelectorAll("[data-period-group]").forEach((group) => {
-      const currentLink = group.querySelector("[data-current-link]");
-      const currentTitle = currentLink.querySelector(".current-copy strong");
-      const periodItems = [...group.querySelectorAll(".period[data-period][data-url-key]")];
-      const linkedItems = periodItems
-        .filter((item) => (URLS[item.dataset.urlKey] || "").trim())
-        .sort((a, b) => getPeriodIndex(b.dataset.period) - getPeriodIndex(a.dataset.period));
-      const activeItem = linkedItems[0];
-
-      if (activeItem) {
-        const activeUrl = URLS[activeItem.dataset.urlKey].trim();
-        currentLink.href = activeUrl;
-        currentLink.target = "_blank";
-        currentLink.rel = "noopener noreferrer";
-        currentLink.dataset.currentPeriod = activeItem.dataset.period;
-        currentTitle.textContent = formatPeriod(activeItem.dataset.period);
+      const entries = Object.entries(SHEETS[group.dataset.kind])
+        .map(([period, value]) => ({ period, url: validSheetUrl(value) }))
+        .sort((a, b) => b.period.localeCompare(a.period));
+      const latest = entries.find(entry => entry.url);
+      const current = group.querySelector("[data-current-link]");
+      const title = current.querySelector(".current-copy strong");
+      if (latest) {
+        const [year, month] = latest.period.split("-");
+        title.textContent = "Tháng " + month + "/" + year;
+        current.href = latest.url;
+        current.target = "_blank";
+        current.rel = "noopener noreferrer";
+        current.removeAttribute("aria-disabled");
       } else {
-        currentLink.removeAttribute("href");
-        currentLink.classList.add("disabled");
-        currentLink.setAttribute("aria-disabled", "true");
-        currentTitle.textContent = "Chưa cập nhật";
-        currentLink.addEventListener("click", (event) => {
-          event.preventDefault();
-          showToast();
-        });
+        title.textContent = "Chưa cập nhật";
+        current.removeAttribute("href");
+        current.setAttribute("aria-disabled", "true");
       }
 
-      periodItems.forEach((item) => {
-        const url = (URLS[item.dataset.urlKey] || "").trim();
-        const periodLabel = item.querySelector("small");
-        const isCurrent = item === activeItem;
-
-        item.hidden = isCurrent;
-        item.toggleAttribute("aria-hidden", isCurrent);
-
-        if (url) {
-          item.href = url;
-          item.target = "_blank";
-          item.rel = "noopener noreferrer";
-          item.classList.remove("disabled");
-          item.removeAttribute("aria-disabled");
-
-          if (!isCurrent) {
-            const monthDifference = getPeriodIndex(activeItem.dataset.period) - getPeriodIndex(item.dataset.period);
-            periodLabel.textContent = `${monthDifference} tháng trước`;
-          }
+      const container = group.querySelector("[data-year-groups]");
+      container.replaceChildren();
+      const years = [...new Set(entries.map(entry => entry.period.slice(0, 4)))];
+      years.forEach((year) => {
+        const months = entries.filter(entry => entry.period.startsWith(year + "-")).reverse();
+        const details = document.createElement("details");
+        details.className = "year-group";
+        details.open = year === years[0];
+        const summary = document.createElement("summary");
+        if (year === "2026") {
+          summary.className = "archive-title";
+          summary.textContent = group.dataset.kind === "attendance"
+            ? "BẢNG CHẤM CÔNG THÁNG CŨ 2026"
+            : "TIỀN MẶT THÁNG CŨ 2026";
+          const arrow = document.createElement("span");
+          arrow.className = "archive-chevron";
+          arrow.setAttribute("aria-hidden", "true");
+          arrow.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+          summary.appendChild(arrow);
         } else {
-          item.removeAttribute("href");
-          item.classList.add("disabled");
-          item.setAttribute("aria-disabled", "true");
-          periodLabel.textContent = "Chưa cập nhật";
-          item.addEventListener("click", (event) => {
-            event.preventDefault();
-            showToast();
-          });
+          summary.textContent = "Năm " + year;
+          const count = document.createElement("span");
+          count.textContent = "Đã cập nhật " + months.filter(entry => entry.url).length + "/" + months.length;
+          summary.appendChild(count);
         }
+        details.appendChild(summary);
+        const grid = document.createElement("div");
+        grid.className = "year-months";
+        months.forEach(({ period, url }) => {
+          const item = document.createElement(url ? "a" : "span");
+          item.className = url ? "period" : "period disabled";
+          const label = document.createElement("b");
+          label.textContent = "THÁNG " + period.slice(5);
+          const status = document.createElement("small");
+          status.textContent = url ? "Đã cập nhật" : "Chưa cập nhật";
+          if (url) {
+            item.href = url;
+            item.target = "_blank";
+            item.rel = "noopener noreferrer";
+            item.setAttribute("aria-label", "Mở bảng tháng " + period.slice(5) + "/" + year);
+          }
+          item.append(label, status);
+          grid.appendChild(item);
+        });
+        details.appendChild(grid);
+        container.appendChild(details);
       });
     });
+    }
+    renderSheets();
 
   </script>
 </body>
